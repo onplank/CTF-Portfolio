@@ -19,7 +19,7 @@ base64-encoded password. That second account had a dangerously broad `sudo`
 rule (`SETENV`) that, combined with a predictable `$PATH`, allowed full
 escalation to root.
 
-**Risk: High** — an unauthenticated SQL injection vulnerability led directly
+**Risk: High** an unauthenticated SQL injection vulnerability led directly
 to full system compromise.
 
 ---
@@ -57,7 +57,7 @@ http://192.168.1.120:8080
 
 ![Site under development](mercury/ScreenShots/http%3Aip-8080.png)
 
-The root page returned a generic "site under development" message — not a
+The root page returned a generic "site under development" message not a
 dead end, just a sign to look for other paths on the server rather than
 assuming nothing was there.
 
@@ -79,7 +79,7 @@ http://192.168.1.120:8080/robots.txt
 
 ![robots.txt contents](mercury/ScreenShots/http%3Aip-8080-robots.png)
 
-`robots.txt` disallowed `/`, which — rather than hiding the site — pointed
+`robots.txt` disallowed `/`, which rather than hiding the site pointed
 back at it. Browsing to `/*` forced a Django error page that leaked the
 real URL patterns the app handles:
 
@@ -90,7 +90,7 @@ http://192.168.1.120:8080/*
 ![Error page leaking the mercuryfacts path](mercury/ScreenShots/http%3Aip%3A8080-*.png)
 
 That revealed `/mercuryfacts/`, which has a working page with a "Load a
-fact" button that passes a `fact id` parameter — a classic injectable
+fact" button that passes a `fact id` parameter a classic injectable
 pattern worth testing.
 
 ```
@@ -115,7 +115,7 @@ with a classic payload:
 ![Manual SQLi test on the parameter](mercury/ScreenShots/http%3A-ip-8080-%27or%271%27%3D%271%27--.png)
 
 This confirmed the parameter was reacting to injected SQL syntax rather
-than just being a dead end — enough signal to bring in sqlmap for a full
+than just being a dead end enough signal to bring in sqlmap for a full
 automated test.
 
 **Step 7 — Automated SQLi testing**
@@ -128,7 +128,7 @@ sqlmap -u http://192.168.1.120:8080/mercuryfacts/ --dbs --batch
 ![sqlmap --dbs result, part 2](mercury/ScreenShots/sql-dbs-batch-part2.png)
 
 Confirmed the `fact id` parameter was injectable (MySQL, time-based blind)
-and enumerated available databases — `mercury` stood out.
+and enumerated available databases `mercury` stood out.
 
 ```bash
 sqlmap -u http://192.168.1.120:8080/mercuryfacts -D mercury --dumpall --batch
@@ -141,7 +141,7 @@ Dumped the database's contents, which included a `users` table with a
 `webmaster` account and password.
 
 **Why `--batch`:** it accepts sqlmap's default answers automatically so the
-scan runs unattended — standard for a non-interactive dump like this.
+scan runs unattended standard for a non-interactive dump like this.
 
 ---
 
@@ -177,7 +177,7 @@ echo "bWVyY3VyeW1lYW5kaWFtZXRlcmlzNDg4MGttCg==" | base64 -d
 
 Decoded to the password for a `linuxmaster` account.
 
-**Why this matters:** base64 is encoding, not encryption — storing a
+**Why this matters:** base64 is encoding, not encryption storing a
 password this way provides no real protection, only the illusion of it.
 
 ---
@@ -233,7 +233,7 @@ sudo --preserve-env=PATH /usr/bin/check_syslog.sh
 
 This creates a fake `tail` in the current directory that's actually `vim`,
 then puts that directory first in `$PATH`. `--preserve-env=PATH` carries
-that manipulated `$PATH` through to the root-run script — made possible by
+that manipulated `$PATH` through to the root-run script made possible by
 `SETENV`. When the script tries to run `tail`, it runs the fake one (`vim`)
 instead — as root.
 
@@ -255,14 +255,14 @@ also root. Root flag captured.
 
 | Mistake / gap | Correction |
 |---|---|
-| Didn't fully understand the PATH-hijack step at first | Looked it up, confirmed the mechanism (SETENV disabling env stripping, PATH resolution order) before writing it up — don't just copy a walkthrough command without understanding why it works |
-| Treated the dead-looking webpage as a dead end initially | A "down for development" page doesn't mean no other paths exist — `robots.txt`, the `/*` error leak, and directory brute-forcing all found the real target |
+| Didn't fully understand the PATH-hijack step at first | Looked it up, confirmed the mechanism (SETENV disabling env stripping, PATH resolution order) before writing it up don't just copy a walkthrough command without understanding why it works |
+| Treated the dead-looking webpage as a dead end initially | A "down for development" page doesn't mean no other paths exist `robots.txt`, the `/*` error leak, and directory brute-forcing all found the real target |
 
 ## Fix / Defensive Recommendations
 
 - **Input validation:** the `fact id` parameter needed parameterized queries
   or an ORM — string concatenation into SQL is what made this injectable.
-- **Credential storage:** never store passwords with base64 "encoding" —
+- **Credential storage:** never store passwords with base64 "encoding"
   use a proper password hash (bcrypt/argon2) and don't leave notes files
   with credentials on disk at all.
 - **sudo rules:** avoid `SETENV` unless absolutely required. If a script
