@@ -271,16 +271,3 @@ also root. Root flag captured.
   binary.
 
 ---
-
-## Skill Check
-
-Before the next writeup, answer this yourself:
-
-> Why did putting `vim` in place of `tail` give a root shell, when just
-> running `vim` normally as `linuxmaster` would not?
-
-(Answer: the script was executed via `sudo --preserve-env=PATH`, so when it
-ran what it thought was `tail`, that process — the fake `vim` — inherited
-root privileges from the `sudo` context. The substitution trick only works
-*because* the script runs as root; running the same fake binary yourself
-without `sudo` would just open vim as your normal user.)
