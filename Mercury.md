@@ -261,7 +261,7 @@ also root. Root flag captured.
 ## Fix / Defensive Recommendations
 
 - **Input validation:** the `fact id` parameter needed parameterized queries
-  or an ORM — string concatenation into SQL is what made this injectable.
+  or an ORM string concatenation into SQL is what made this injectable.
 - **Credential storage:** never store passwords with base64 "encoding"
   use a proper password hash (bcrypt/argon2) and don't leave notes files
   with credentials on disk at all.
