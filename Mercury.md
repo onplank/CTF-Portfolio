@@ -198,7 +198,7 @@ Result: `linuxmaster` can run `/usr/bin/check_syslog.sh` as root, with the
 
 **Why `SETENV` matters:** normally `sudo` strips your environment variables
 before running a command, specifically to prevent this kind of attack.
-`SETENV` disables that protection — meaning anything `check_syslog.sh`
+`SETENV` disables that protection meaning anything `check_syslog.sh`
 depends on from the environment (like `$PATH`) can be controlled by the
 user running it, even though the script itself runs as root.
 
