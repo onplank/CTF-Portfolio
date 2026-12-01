@@ -250,7 +250,7 @@ launched via `sudo`, that shell inherits root privileges.
 # ls
 # cat README.txt
 ```
-
+![Flag captured](firstblood/screenshots/bash-cat-README.png)
 Root shell confirmed. Flag captured.
 
 ---
