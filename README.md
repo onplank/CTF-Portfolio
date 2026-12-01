@@ -29,8 +29,8 @@ and start contributing from day one.
 | CTF | Difficulty | Key skills | Link |
 |-----|-----------|------------|------|
 | FirstBlood | Beginner | Recon, brute force, privilege escalation chain | [FirstBlood.md](FirstBlood.md) |
-| Mercury | Beginner | SQL injection, credential leakage, sudo PATH hijack | [mercury/Mercury.md](mercury/Mercury.md) |
-| Kioptrix Level 2 | Beginner | SQLi auth bypass, command injection, reverse shell, kernel exploit | [kioptrixlv2/Kioptrix2.md](kioptrixlv2/Kioptrix2.md) |
+| Mercury | Beginner | SQL injection, credential leakage, sudo PATH hijack | [Mercury.md](Mercury.md) |
+| Kioptrix Level 2 | Beginner | SQLi auth bypass, command injection, reverse shell, kernel exploit | [Kioptrix2.md](Kioptrix2.md) |
 
 More writeups added as I complete them.
 
