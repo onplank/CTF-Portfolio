@@ -1,7 +1,7 @@
 # Kioptrix Level 2 — CTF Writeup
 
-**Course:** Cyber Defense I — Arkansas Tech University
 **Target:** 192.168.1.119
+
 **Result:** Root access obtained.
 
 > **AI disclosure:** AI was used to help explain the mechanics of the
