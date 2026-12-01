@@ -30,7 +30,7 @@ and start contributing from day one.
 |-----|-----------|------------|------|
 | FirstBlood | Beginner | Recon, brute force, privilege escalation chain | [FirstBlood.md](FirstBlood.md) |
 | Mercury | Beginner | SQL injection, credential leakage, sudo PATH hijack | [Mercury.md](Mercury.md) |
-| Kioptrix Level 2 | Beginner | SQLi auth bypass, command injection, reverse shell, kernel exploit | [Kioptrixlevel2.md](Kioptrixlevel2.md) |
+| Kioptrix Level 2 | Beginner | SQLi auth bypass, command injection, reverse shell, kernel exploit | [KioptrixLevel2.md](KioptrixLevel2.md) |
 
 More writeups added as I complete them.
 
