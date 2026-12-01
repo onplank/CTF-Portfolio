@@ -250,14 +250,3 @@ If this were a real environment, the fixes are:
   access it had to do its actual job.
 
 ---
-
-## Skill Check
-
-Before you write the next writeup, answer this yourself:
-
-> In the `sly → root` step, what specifically made the FTP shell-escape
-> run *as root* instead of as `sly`?
-
-(Answer: it was launched via `sudo`, so the shell it spawned inherited
-root's privileges — the escape itself doesn't grant root, the `sudo`
-context does.)
