@@ -19,7 +19,7 @@ allowed escalation through three accounts to full root access. An attacker
 with this level of access could read, modify, or exfiltrate any data on the
 host.
 
-**Risk: High** — full system compromise achieved, starting from a guessable
+**Risk: High** full system compromise achieved, starting from a guessable
 SSH credential.
 
 ---
@@ -52,7 +52,7 @@ run a full port scan and Nikto against the web port.
 
 ![rambo.html hint page](firstblood/screenshots/ramboHTML.png)
 
-**Why this matters:** the HTML comment is leftover developer content — exactly
+**Why this matters:** the HTML comment is leftover developer content exactly
 the kind of thing a real recon step (viewing source) is meant to catch.
 
 **Step 5 — Full port scan**
@@ -73,7 +73,7 @@ scan only checks the top ~1000 ports and would have missed the result below.
 
 **Step 6 — Service confirmation**
 
-Port `60022` showed as "unknown" in the scan — Nmap did not confirm what was
+Port `60022` showed as "unknown" in the scan Nmap did not confirm what was
 listening there. Treating "port number looks like SSH" as proof would be a
 mistake; the only solid confirmation was that attempting to connect to it on
 that port returned an SSH banner/prompt, confirmed in the Hydra output below.
@@ -88,7 +88,7 @@ nikto -h http://192.168.1.142
 
 Used to check the web server for known issues. Result: mostly missing
 security headers, plus confirmation the server runs `nginx/1.14.0 (Ubuntu)`.
-No direct exploit path came from this — it was mainly a sanity check that
+No direct exploit path came from this it was mainly a sanity check that
 nothing else obvious was exposed on port 80.
 
 ---
@@ -111,7 +111,7 @@ hydra -l johnny -P words.txt -v 192.168.1.142 ssh -s 60022 -t 4
 | `ssh -s 60022` | target protocol and non-default port |
 | `-t 4` | 4 parallel tasks |
 
-**Where "johnny" came from:** the username was not guessed blindly — it
+**Where "johnny" came from:** the username was not guessed blindly it
 appeared as a directory/account reference on the web host during
 enumeration (`johnnyrambo` listed in `/var/www/html`), which is why it was
 the first username tested.
@@ -140,7 +140,7 @@ cat /etc/nginx/sites-enabled/default | grep -v "#"
 ![Reading the Nginx config](firstblood/screenshots/Blood-cat-Nignx-sites-enabled.png)
 
 `johnny`'s home directory contained a README pointing to the Nginx config.
-Reading the config revealed the web root (`/var/www/html`) — **this
+Reading the config revealed the web root (`/var/www/html`) **this
 confirms where files are served from, nothing more; it is not a privilege
 indicator by itself.**
 
@@ -181,7 +181,7 @@ cat README.txt
 
 `blood`'s README pointed to `/home`, which lists other accounts, including
 `sly`. `sly`'s directory could be entered, but `README.txt` inside it could
-**not** be read directly — permission denied. This is an important
+**not** be read directly permission denied. This is an important
 distinction: **being able to `cd` into a directory does not mean you can
 read every file in it.**
 
@@ -225,7 +225,7 @@ sudo -l
 Result: `sly` has passwordless `sudo` rights over `/usr/bin/ftp` (`(ALL)
 NOPASSWD: /usr/bin/ftp`).
 
-**Why this matters:** the vulnerability isn't that FTP exists — it's that
+**Why this matters:** the vulnerability isn't that FTP exists it's that
 `sly` can run FTP *as root* via `sudo`, and FTP has a built-in shell-escape
 command. That combination is what GTFOBins documents.
 
@@ -241,7 +241,7 @@ ftp> !/bin/sh
 
 ![Shell escape giving root access](firstblood/screenshots/ftp-!-bin-sh.png)
 
-The `!` command inside the FTP client drops to a shell — and since FTP was
+The `!` command inside the FTP client drops to a shell and since FTP was
 launched via `sudo`, that shell inherits root privileges.
 
 ```bash
@@ -258,7 +258,7 @@ Root shell confirmed. Flag captured.
 
 | Mistake (first attempt) | Correction |
 |---|---|
-| Wrote "I used Nmap" / "I used cat" | Record the **exact command**, flags, and target every time — needed for reproducibility |
+| Wrote "I used Nmap" / "I used cat" | Record the **exact command**, flags, and target every time needed for reproducibility |
 | Assumed port 60022 = SSH from the number alone | Confirm services through an actual connection attempt or service-detection scan |
 | Combined multiple discoveries into one step | Split steps where a new result changes the next decision |
 | Said `root /var/www/html` implied root access | Nginx's `root` directive means *web file path*, not system privilege |
@@ -273,7 +273,7 @@ If this were a real environment, the fixes are:
 - **File permissions:** credentials should never sit in a plaintext,
   world-readable README. Rotate any exposed passwords immediately.
 - **sudo rules:** avoid blanket `NOPASSWD` grants on binaries with
-  known shell-escape behavior (see GTFOBins) — if `ftp` access is required,
+  known shell-escape behavior (see GTFOBins) if `ftp` access is required,
   restrict it or use a wrapper that can't spawn a shell.
 - **Principle of least privilege:** no account in this chain needed the
   access it had to do its actual job.
