@@ -1,10 +1,10 @@
 # CTF Portfolio
 
-My CTF writeups — documenting how I think through and solve security challenges.
+My CTF writeups documenting how I think through and solve challenges problems.
 
 ## About Me
 
-Cybersecurity student at Arkansas Tech University, graduating May 2028. I build
+Cybersecurity student at Arkansas Tech University, graduating May 2028. I building
 hands-on security skills through CTF labs recon, exploitation, and
 privilege escalation and document my process to show how I think, not just
 what I found. Looking for an entry-level IT role where I can keep learning
