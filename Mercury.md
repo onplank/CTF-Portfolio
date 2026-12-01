@@ -144,7 +144,7 @@ user running it, even though the script itself runs as root.
 **Step 9 — Reading the script**
 
 ```bash
-head -n 5 /usr/bin/check_syslog.sh
+cat /usr/bin/check_syslog.sh
 ```
 
 ```bash
