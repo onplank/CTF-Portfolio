@@ -1,7 +1,7 @@
 # FirstBlood — CTF Writeup
 
 **Course:** Cyber Defense I — Arkansas Tech University
-**Target:** `firstblood.moody.csec.atu.edu` (192.168.1.142)
+**Target:** (192.168.1.142)
 **Result:** Root access obtained. Flag captured.
 
 > **AI disclosure:** AI was used during this engagement to help interpret tool
@@ -36,15 +36,22 @@ sudo arp-scan 192.168.1.0-192.168.1.250
 Scans the local subnet and maps IPs to MAC addresses. Result: host
 `192.168.1.142` responded.
 
+![ARP scan result](screenshots/01-arp-scan.png)
+
 **Step 2–4 — Web enumeration**
 
-Browsed to `http://192.168.1.142`. The page is a guided CTF landing page that
-instructs the following:
+Browsed to `http://192.168.1.142`.
 
-1. View page source (`Ctrl+U`) → reveals an HTML comment pointing to
-   `/rambo.html`.
-2. Visit `/rambo.html` → this page tells you to run a full port scan and
-   Nikto against the web port.
+![FirstBlood landing page](screenshots/FirstBloodWebpage.png)
+
+The page instructs you to view the page source (`Ctrl+U`):
+
+![Page source with hidden comment](screenshots/SourcesCode.png)
+
+This reveals an HTML comment pointing to `/rambo.html`, which tells you to
+run a full port scan and Nikto against the web port.
+
+![rambo.html hint page](screenshots/ramboHTML.png)
 
 **Why this matters:** the HTML comment is leftover developer content — exactly
 the kind of thing a real recon step (viewing source) is meant to catch.
@@ -58,7 +65,7 @@ nmap -p- 192.168.1.142
 A full scan (all 65535 ports) is run here specifically because a default Nmap
 scan only checks the top ~1000 ports and would have missed the result below.
 
-Result:
+![Full port scan showing port 60022](screenshots/nmapScan.png)
 
 | Port | State | Service |
 |------|-------|---------|
@@ -70,14 +77,15 @@ Result:
 Port `60022` showed as "unknown" in the scan — Nmap did not confirm what was
 listening there. Treating "port number looks like SSH" as proof would be a
 mistake; the only solid confirmation was that attempting to connect to it on
-that port returned an SSH banner/prompt, confirmed in the Hydra output below
-("[INFO] Successful, password authentication is supported by ssh://...").
+that port returned an SSH banner/prompt, confirmed in the Hydra output below.
 
 **Step 7 — Nikto scan**
 
 ```bash
 nikto -h http://192.168.1.142
 ```
+
+![Nikto scan output](screenshots/niktoScan.png)
 
 Used to check the web server for known issues. Result: mostly missing
 security headers, plus confirmation the server runs `nginx/1.14.0 (Ubuntu)`.
@@ -94,6 +102,8 @@ nothing else obvious was exposed on port 80.
 hydra -l johnny -P words.txt -v 192.168.1.142 ssh -s 60022 -t 4
 ```
 
+![Hydra cracking SSH credentials](screenshots/HydraCommand.png)
+
 | Flag | Meaning |
 |------|---------|
 | `-l johnny` | single known username to test |
@@ -108,8 +118,6 @@ enumeration (`johnnyrambo` listed in `/var/www/html`), which is why it was
 the first username tested.
 
 Result: valid credentials found — `johnny` / `Vietnam`.
-
-**Step 9 — Login**
 
 ```bash
 ssh -p 60022 johnny@192.168.1.142
@@ -127,9 +135,10 @@ step unlocked by a file a previous user could read.
 ### johnny → blood
 
 ```bash
-cat README.txt
 cat /etc/nginx/sites-enabled/default | grep -v "#"
 ```
+
+![Reading the Nginx config](screenshots/Blood-cat-Nignx-sites-enabled.png)
 
 `johnny`'s home directory contained a README pointing to the Nginx config.
 Reading the config revealed the web root (`/var/www/html`) — **this
@@ -138,15 +147,24 @@ indicator by itself.**
 
 ```bash
 cd /var/www/html
-ls
 cat README.txt
+```
+
+![Web root README](screenshots/Blood-var-www-html-cat-README.png)
+
+```bash
 find / -type f -readable 2>/dev/null | grep README.txt
+```
+
+![Finding readable README files](screenshots/Blood-find-grep-README.png)
+
+That search turned up `/opt/README.txt`, which contained the next credential:
+
+```bash
 cat /opt/README.txt
 ```
 
-The web root README pointed to a technique for finding other readable files
-on the system. That search turned up `/opt/README.txt`, which contained the
-next credential:
+![Credential for blood](screenshots/Blood-cat-opt-README.png)
 
 ```
 username: blood
@@ -155,35 +173,34 @@ password: HackThePlanet2020!!
 
 ```bash
 su - blood
+cat README.txt
 ```
+
+![blood's home README](screenshots/BloodREADME.png)
 
 ### blood → sly (credential found, access not yet proven)
 
+`blood`'s README pointed to `/home`, which lists other accounts, including
+`sly`. `sly`'s directory could be entered, but `README.txt` inside it could
+**not** be read directly — permission denied. This is an important
+distinction: **being able to `cd` into a directory does not mean you can
+read every file in it.**
+
 ```bash
-cat README.txt      # in blood's home
-cd /home
-ls                   # shows: blood  firstblood  johnny  sly
-cd sly
-ls
 cat README_FIRST.txt
 ```
 
-`sly`'s directory could be entered, but `README.txt` inside it could **not**
-be read directly — permission denied. This is an important distinction:
-**being able to `cd` into a directory does not mean you can read every file
-in it.** `README_FIRST.txt` explained the next move: check what commands
-`blood` is allowed to run as another user.
+![README_FIRST explaining sudo -l](screenshots/Home-Sly-README_FIRST.png)
+
+This explained the next move: check what commands `blood` is allowed to run
+as another user.
 
 ```bash
 sudo -l
-```
-
-Result: `blood` may run `/bin/cat /home/sly/README.txt` as `sly`, without a
-password.
-
-```bash
 sudo -u sly /bin/cat /home/sly/README.txt
 ```
+
+![Using sudo -u sly to read the protected file](screenshots/Home-Sly-bin-cat-README.png)
 
 This runs the one allowed command *as sly*, bypassing the need for `sly`'s
 own password just to read that one file. The file contained:
@@ -196,8 +213,14 @@ hint: check https://gtfobins.github.io/
 ### sly → root
 
 ```bash
-su - sly          # authenticate as sly directly using the found password
-sudo -l            # check sly's own sudo rights
+find . -exec /bin/sh \; -quit
+su - sly
+```
+
+![Getting a temporary shell and switching to sly](screenshots/home-sly-find-.-exec-bin-sh-;-quit.png)
+
+```bash
+sudo -l
 ```
 
 Result: `sly` has passwordless `sudo` rights over `/usr/bin/ftp` (`(ALL)
@@ -209,8 +232,15 @@ command. That combination is what GTFOBins documents.
 
 ```bash
 sudo /usr/bin/ftp
+```
+
+![Launching ftp with sudo](screenshots/sly-usr-bin-ftp.png)
+
+```
 ftp> !/bin/sh
 ```
+
+![Shell escape giving root access](screenshots/ftp-!-bin-sh.png)
 
 The `!` command inside the FTP client drops to a shell — and since FTP was
 launched via `sudo`, that shell inherits root privileges.
@@ -248,5 +278,3 @@ If this were a real environment, the fixes are:
   restrict it or use a wrapper that can't spawn a shell.
 - **Principle of least privilege:** no account in this chain needed the
   access it had to do its actual job.
-
----
