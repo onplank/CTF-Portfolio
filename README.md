@@ -27,7 +27,7 @@ and start contributing from day one.
 | CTF | Difficulty | Key skills | Link |
 |-----|-----------|------------|------|
 | FirstBlood | Beginner | Recon, brute force, privilege escalation chain | [FirstBlood.md](FirstBlood.md) |
-| Mercury | Beginner | SQL injection, credential leakage, sudo PATH hijack | [mercury/Mercury.md](mercury/Mercury.md) |
+| Mercury | Beginner | SQL injection, credential leakage, sudo PATH hijack | [Mercury.md](mercury/Mercury.md) |
 
 More writeups added as I complete them.
 
