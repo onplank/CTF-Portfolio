@@ -18,7 +18,7 @@ unauthenticated remote code execution, with no password, phishing, or user
 interaction required. Metasploit was used to confirm the vulnerable
 version and deliver the exploit, resulting in an immediate root shell.
 
-**Risk: High** a single exposed service version led directly to
+**Risk: High.** A single exposed service version led directly to
 unauthenticated remote root access.
 
 ---
@@ -40,7 +40,7 @@ nmap -p- 192.168.1.104
 ```
 
 Returned a list of open ports worth testing, including port 80 (possible
-website) and port 139 (SMB/NetBIOS) 139 was prioritized first based on
+website) and port 139 (SMB/NetBIOS). Port 139 was prioritized first based on
 the class walkthrough, since identifying the exact service version there
 would determine which exploit to use.
 
@@ -57,9 +57,17 @@ enum4linux -a 192.168.1.104
 ```
 
 None of these three commands returned the actual Samba version number
-directly. This was a real gap in the investigation — I cross-checked
-against the walkthrough and brought in AI to try other enumeration
-options, but never got the version number through my own commands.
+directly. I cross-checked against the walkthrough and brought in AI to
+try other enumeration options, but still couldn't get the version number
+through my own commands.
+
+**Update after the fact:** I later found out the version was
+intentionally withheld by the instructor's build of the box, not
+something a standard command should normally miss, and that the VM had
+also reset at some point and left a security feature on that was supposed
+to be disabled. So the version wasn't just "hard to find," it was
+deliberately hidden on top of an unrelated misconfiguration making it
+harder still.
 
 **Step 4 — Metasploit version scan**
 
@@ -72,13 +80,13 @@ run
 ```
 
 This confirmed the host was running Samba, Unix-based, with SMB signing
-not required — useful context, but still without a specific version
+not required, useful context, but still without a specific version
 number from my own output.
 
 **What I did next, and why it's not ideal:** since my own enumeration
 didn't produce the version, I moved forward using the version referenced
 in the class walkthrough (Samba 2.2.1a) rather than a number I'd confirmed
-myself. In a real engagement, this is a gap selecting an exploit based
+myself. In a real engagement, this is a gap. Selecting an exploit based
 on an assumed version rather than confirmed evidence risks targeting the
 wrong vulnerability or missing the real one entirely.
 
@@ -93,7 +101,7 @@ searchsploit samba 2.2
 ```
 
 Returned several results. The one selected was specific to Linux and
-flagged as sharing privilege escalation `trans2open`.
+flagged as sharing privilege escalation: `trans2open`.
 
 **Step 6 — Running the exploit in Metasploit**
 
@@ -112,7 +120,7 @@ brute-force method that can take a long time. Setting the payload directly
 made the exploit run in a predictable, short amount of time instead.
 
 Result: multiple command shell sessions opened automatically. Checking
-`whoami` inside one returned `root` immediate root access, no separate
+`whoami` inside one returned `root`, immediate root access, no separate
 privilege escalation step required. This exploit grants root directly
 because the vulnerable service itself runs with root privileges.
 
@@ -120,10 +128,10 @@ because the vulnerable service itself runs with root privileges.
 
 ## Key Lessons
 
-| Mistake / gap | Correction |
+| Gap | Correction |
 |---|---|
-| Never confirmed the exact Samba version through my own enumeration commands | Should have tried additional tools (e.g. `smbclient -L`, `nmap --script smb-vuln*`) before falling back to the walkthrough's stated version |
-| Selected and ran an exploit based on an assumed version rather than confirmed evidence | In a real test, this risks wasted time or alerting a target with a mismatched exploit attempt — confirm first, exploit second |
+| Couldn't confirm the exact Samba version through standard enumeration commands | Later confirmed this was intentionally hidden by the box's build, compounded by an unrelated VM misconfiguration. A good reminder that a clean negative result is still worth double-checking before assuming it's a tooling error |
+| Moved forward using the walkthrough's stated version instead of a self-confirmed one | In a real engagement without that fallback, the next move would be deeper SMB-specific tools (e.g. `smbclient -L`, `nmap --script smb-vuln*`) before picking an exploit |
 
 ## Fix / Defensive Recommendations
 
@@ -131,10 +139,8 @@ because the vulnerable service itself runs with root privileges.
   public remote code execution exploits. It should be updated or replaced
   entirely.
 - **Network exposure:** SMB services like this should never be reachable
-  from an untrusted network restrict to internal, trusted segments only
+  from an untrusted network. Restrict to internal, trusted segments only
   with a firewall rule, regardless of patch status.
 - **Service hardening:** running any service with root-level privileges
   unnecessarily increases the impact of any future vulnerability in that
   service. Samba should run as a dedicated, unprivileged service account.
-
----
