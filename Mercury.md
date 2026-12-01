@@ -215,7 +215,7 @@ cat /usr/bin/check_syslog.sh
 tail -n 10 /var/log/syslog
 ```
 
-The script calls `tail` without an absolute path — it trusts whatever
+The script calls `tail` without an absolute path it trusts whatever
 `tail` resolves to via `$PATH`.
 
 **Step 11 — PATH hijack**
