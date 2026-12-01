@@ -1,7 +1,7 @@
 # FirstBlood — CTF Writeup
 
 **Course:** Cyber Defense I — Arkansas Tech University
-**Target:** (192.168.1.142)
+**Target:** `firstblood.moody.csec.atu.edu` (192.168.1.142)
 **Result:** Root access obtained. Flag captured.
 
 > **AI disclosure:** AI was used during this engagement to help interpret tool
@@ -36,22 +36,22 @@ sudo arp-scan 192.168.1.0-192.168.1.250
 Scans the local subnet and maps IPs to MAC addresses. Result: host
 `192.168.1.142` responded.
 
-![ARP scan result](screenshots/01-arp-scan.png)
+![ARP scan result](firstblood/screenshots/01-arp-scan.png)
 
 **Step 2–4 — Web enumeration**
 
 Browsed to `http://192.168.1.142`.
 
-![FirstBlood landing page](screenshots/FirstBloodWebpage.png)
+![FirstBlood landing page](firstblood/screenshots/FirstBloodWebpage.png)
 
 The page instructs you to view the page source (`Ctrl+U`):
 
-![Page source with hidden comment](screenshots/SourcesCode.png)
+![Page source with hidden comment](firstblood/screenshots/SourcesCode.png)
 
 This reveals an HTML comment pointing to `/rambo.html`, which tells you to
 run a full port scan and Nikto against the web port.
 
-![rambo.html hint page](screenshots/ramboHTML.png)
+![rambo.html hint page](firstblood/screenshots/ramboHTML.png)
 
 **Why this matters:** the HTML comment is leftover developer content — exactly
 the kind of thing a real recon step (viewing source) is meant to catch.
@@ -65,7 +65,7 @@ nmap -p- 192.168.1.142
 A full scan (all 65535 ports) is run here specifically because a default Nmap
 scan only checks the top ~1000 ports and would have missed the result below.
 
-![Full port scan showing port 60022](screenshots/nmapScan.png)
+![Full port scan showing port 60022](firstblood/screenshots/nmapScan.png)
 
 | Port | State | Service |
 |------|-------|---------|
@@ -85,7 +85,7 @@ that port returned an SSH banner/prompt, confirmed in the Hydra output below.
 nikto -h http://192.168.1.142
 ```
 
-![Nikto scan output](screenshots/niktoScan.png)
+![Nikto scan output](firstblood/screenshots/niktoScan.png)
 
 Used to check the web server for known issues. Result: mostly missing
 security headers, plus confirmation the server runs `nginx/1.14.0 (Ubuntu)`.
@@ -102,7 +102,7 @@ nothing else obvious was exposed on port 80.
 hydra -l johnny -P words.txt -v 192.168.1.142 ssh -s 60022 -t 4
 ```
 
-![Hydra cracking SSH credentials](screenshots/HydraCommand.png)
+![Hydra cracking SSH credentials](firstblood/screenshots/HydraCommand.png)
 
 | Flag | Meaning |
 |------|---------|
@@ -138,7 +138,7 @@ step unlocked by a file a previous user could read.
 cat /etc/nginx/sites-enabled/default | grep -v "#"
 ```
 
-![Reading the Nginx config](screenshots/Blood-cat-Nignx-sites-enabled.png)
+![Reading the Nginx config](firstblood/screenshots/Blood-cat-Nignx-sites-enabled.png)
 
 `johnny`'s home directory contained a README pointing to the Nginx config.
 Reading the config revealed the web root (`/var/www/html`) — **this
@@ -150,13 +150,13 @@ cd /var/www/html
 cat README.txt
 ```
 
-![Web root README](screenshots/Blood-var-www-html-cat-README.png)
+![Web root README](firstblood/screenshots/Blood-var-www-html-cat-README.png)
 
 ```bash
 find / -type f -readable 2>/dev/null | grep README.txt
 ```
 
-![Finding readable README files](screenshots/Blood-find-grep-README.png)
+![Finding readable README files](firstblood/screenshots/Blood-find-grep-README.png)
 
 That search turned up `/opt/README.txt`, which contained the next credential:
 
@@ -164,7 +164,7 @@ That search turned up `/opt/README.txt`, which contained the next credential:
 cat /opt/README.txt
 ```
 
-![Credential for blood](screenshots/Blood-cat-opt-README.png)
+![Credential for blood](firstblood/screenshots/Blood-cat-opt-README.png)
 
 ```
 username: blood
@@ -176,7 +176,7 @@ su - blood
 cat README.txt
 ```
 
-![blood's home README](screenshots/BloodREADME.png)
+![blood's home README](firstblood/screenshots/BloodREADME.png)
 
 ### blood → sly (credential found, access not yet proven)
 
@@ -190,7 +190,7 @@ read every file in it.**
 cat README_FIRST.txt
 ```
 
-![README_FIRST explaining sudo -l](screenshots/Home-Sly-README_FIRST.png)
+![README_FIRST explaining sudo -l](firstblood/screenshots/Home-Sly-README_FIRST.png)
 
 This explained the next move: check what commands `blood` is allowed to run
 as another user.
@@ -200,7 +200,7 @@ sudo -l
 sudo -u sly /bin/cat /home/sly/README.txt
 ```
 
-![Using sudo -u sly to read the protected file](screenshots/Home-Sly-bin-cat-README.png)
+![Using sudo -u sly to read the protected file](firstblood/screenshots/Home-Sly-bin-cat-README.png)
 
 This runs the one allowed command *as sly*, bypassing the need for `sly`'s
 own password just to read that one file. The file contained:
@@ -217,7 +217,7 @@ find . -exec /bin/sh \; -quit
 su - sly
 ```
 
-![Getting a temporary shell and switching to sly](screenshots/home-sly-find-.-exec-bin-sh-;-quit.png)
+![Getting a temporary shell and switching to sly](firstblood/screenshots/home-sly-find-.-exec-bin-sh-;-quit.png)
 
 ```bash
 sudo -l
@@ -234,13 +234,13 @@ command. That combination is what GTFOBins documents.
 sudo /usr/bin/ftp
 ```
 
-![Launching ftp with sudo](screenshots/sly-usr-bin-ftp.png)
+![Launching ftp with sudo](firstblood/screenshots/sly-usr-bin-ftp.png)
 
 ```
 ftp> !/bin/sh
 ```
 
-![Shell escape giving root access](screenshots/ftp-!-bin-sh.png)
+![Shell escape giving root access](firstblood/screenshots/ftp-!-bin-sh.png)
 
 The `!` command inside the FTP client drops to a shell — and since FTP was
 launched via `sudo`, that shell inherits root privileges.
