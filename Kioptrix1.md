@@ -1,6 +1,7 @@
 # Kioptrix Level 1 — CTF Writeup
 
 **Target:** 192.168.1.104
+
 **Result:** Root access obtained.
 
 > **AI disclosure:** AI was used to help fill in enumeration commands that
