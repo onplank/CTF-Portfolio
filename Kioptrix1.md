@@ -39,8 +39,6 @@ Identified the target at `192.168.1.104`.
 nmap -p- 192.168.1.104
 ```
 
-![Full port scan results](kioptrix1/ScreenShots/info.on.192.168.1.104.png)
-
 Returned a list of open ports worth testing, including port 80 (possible
 website) and port 139 (SMB/NetBIOS). Port 139 was prioritized first based on
 the class walkthrough, since identifying the exact service version there
