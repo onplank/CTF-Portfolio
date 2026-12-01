@@ -1,7 +1,6 @@
 # FirstBlood — CTF Writeup
 
-**Course:** Cyber Defense I — Arkansas Tech University
-**Target:** `firstblood.moody.csec.atu.edu` (192.168.1.142)
+**Target:**  (192.168.1.142)
 **Result:** Root access obtained. Flag captured.
 
 > **AI disclosure:** AI was used during this engagement to help interpret tool
