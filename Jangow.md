@@ -33,6 +33,8 @@ command execution and credential disclosure.
 sudo arp-scan 192.168.1.0-192.168.1.250
 ```
 
+![ARP scan result](janwog/ScreenShots/arp-scan.png)
+
 Identified the target at `192.168.1.96`.
 
 **Step 2 — Port scan**
@@ -40,6 +42,8 @@ Identified the target at `192.168.1.96`.
 ```bash
 nmap 192.168.1.96 -p- -sV
 ```
+
+![Nmap scan result](janwog/ScreenShots/Nmaps.png)
 
 Result: two open services.
 
@@ -57,6 +61,8 @@ through the web app were worth testing against FTP directly.
 http://192.168.1.96
 ```
 
+![Directory listing on port 80](janwog/ScreenShots/http%3A-192.168.1.96.png)
+
 Directory listing was enabled on the server, exposing a `/site/` folder
 with no need to guess the path. Inside it was a generic Bootstrap theme
 site with a search feature:
@@ -64,6 +70,8 @@ site with a search feature:
 ```
 http://192.168.1.96/site/busque.php?buscar=
 ```
+
+![Blank response from the buscar parameter](janwog/ScreenShots/http%3A-192.168.1.96-site-busque.php%3Fbuscar%3D.png)
 
 Submitting anything through the search box returned a blank page with no
 visible output, a sign worth investigating further rather than dismissing
@@ -75,27 +83,45 @@ as broken.
 
 **Step 4 — Manual testing with Burp Suite**
 
+![Burp Suite homepage](janwog/ScreenShots/Burp.suite.homepage.png)
+
 Rather than running an automated scanner against the `buscar` parameter,
 the requests were intercepted and edited by hand in Burp Suite's Proxy
 tab, one at a time, to see exactly how the server responded to each
 input:
 
 ```
-buscar=ls
 buscar=cat /etc/passwd
-buscar=cat wordpress/config.php
-buscar=ls -all; cd ..; ls -all; cat .backup
 ```
+
+![Reading /etc/passwd through the parameter](janwog/ScreenShots/buscar%3Dcat-etc.passwd.png)
 
 The first entry (`ls`) confirmed the parameter's value was being run
 directly as a system command rather than treated as search text. From
 there, each later request built on what the one before it revealed:
-`cat /etc/passwd` confirmed file read access, and once an application
-called `wordpress` showed up in a directory listing, `wp-config.php`
-was targeted specifically because it's the standard file WordPress
-stores its database credentials in. The final `.backup` file, found by
-moving up a directory and relisting, contained two account usernames
-(`jangow01` and `desafio02`) and a shared password (`abygurl69`).
+`cat /etc/passwd` confirmed file read access. Once an application
+called `wordpress` showed up in a directory listing, a quick search
+confirmed which file actually stores WordPress database credentials:
+
+![Researching which WordPress file holds credentials](janwog/ScreenShots/googlelookuponwordpress.png)
+
+```
+buscar=cat wordpress/config.php
+```
+
+![Reading wp-config.php through the parameter](janwog/ScreenShots/buscar%3Dcat-wordpress.config.php.png)
+
+The final step moved up a directory and relisted to find a `.backup`
+file:
+
+```
+buscar=ls -all; cd ..; ls -all; cat .backup
+```
+
+![Reading the .backup file, revealing credentials](janwog/ScreenShots/buscar%3Dls-all%3Bcd..%3Bls-all%3Bcat.backup.png)
+
+That file contained two account usernames (`jangow01` and `desafio02`)
+and a shared password (`abygurl69`).
 
 **Why this worked:** the application passed the `buscar` value straight
 into a shell command with no validation or sanitization. Any input,
@@ -110,6 +136,8 @@ including shell metacharacters like `;`, was executed exactly as typed.
 ```bash
 ftp 192.168.1.96
 ```
+
+![FTP login with discovered credentials](janwog/ScreenShots/ftp-192.168.1.96.png)
 
 Username: `jangow01`
 Password: `abygurl69`
@@ -131,6 +159,8 @@ get user.txt
 
 Starting at `/home` and working forward, rather than guessing a path,
 led to `jangow01`'s directory and a `user.txt` file.
+
+![Navigating to the flag and reading it](janwog/ScreenShots/cd-janwog01-get.user.txt.png)
 
 ```bash
 cat user.txt
